@@ -1,0 +1,69 @@
+import { useEffect, useMemo, useState } from "react";
+import type { ActivityIdea } from "../types/content";
+import { TextAction } from "./TextAction";
+
+interface DailyActivityProps {
+  activity: ActivityIdea;
+  ideas: ActivityIdea[];
+}
+
+export function DailyActivity({ activity, ideas }: DailyActivityProps) {
+  const [index, setIndex] = useState(0);
+  const orderedIdeas = useMemo(() => {
+    const start = ideas.findIndex((idea) => idea.id === activity.id);
+    if (start < 0) {
+      return ideas;
+    }
+
+    return [...ideas.slice(start), ...ideas.slice(0, start)];
+  }, [activity.id, ideas]);
+  const current = orderedIdeas[index] ?? activity;
+
+  useEffect(() => {
+    setIndex(0);
+  }, [activity.id]);
+
+  function showAnotherIdea() {
+    setIndex((currentIndex) => (currentIndex + 1) % Math.max(orderedIdeas.length, 1));
+  }
+
+  return (
+    <section className="story-section activity-section" aria-labelledby="activity-heading">
+      <div className="activity-panel" key={current.id}>
+        <div className="activity-copy">
+          <p className="micro-label">Try this today</p>
+          <h2 id="activity-heading">{current.title}</h2>
+          <p>{current.body}</p>
+          {current.metadata ? (
+            <ul className="metadata-list" aria-label="Activity details">
+              {current.metadata.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          ) : null}
+          <div className="activity-details">
+            <div>
+              <h3>What to do</h3>
+              <ol>
+                {current.whatToDo.map((step) => (
+                  <li key={step}>{step}</li>
+                ))}
+              </ol>
+            </div>
+            <div>
+              <h3>Why it helps</h3>
+              <p>{current.whyItHelps}</p>
+            </div>
+            <div>
+              <h3>What is needed</h3>
+              <p>{current.whatYouNeed.join(", ")}</p>
+            </div>
+          </div>
+          <TextAction onClick={showAnotherIdea}>
+            Another idea
+          </TextAction>
+        </div>
+      </div>
+    </section>
+  );
+}
