@@ -8,8 +8,6 @@ import { DailyMemory } from "./components/DailyMemory";
 import { DevelopmentInsight } from "./components/DevelopmentInsight";
 import { LanguagePrompt } from "./components/LanguagePrompt";
 import { LittleNotesSheet } from "./components/LittleNotesSheet";
-import { MealSuggestion } from "./components/MealSuggestion";
-import { MemoryBubbleField } from "./components/MemoryBubbleField";
 import { MemoryDetailSheet } from "./components/MemoryDetailSheet";
 import { ParentReflection } from "./components/ParentReflection";
 import { PhoneMeal } from "./components/PhoneMeal";
@@ -26,7 +24,6 @@ import {
   reflectionPrompts
 } from "./content";
 import { useDailyContent } from "./hooks/useDailyContent";
-import { useIsPhone } from "./hooks/useIsPhone";
 import { useNow } from "./hooks/useNow";
 import { getEligibleContentForAge } from "./utils/contentSelection";
 import { calculateExactAge, formatCurrentDate } from "./utils/age";
@@ -51,7 +48,6 @@ export default function App() {
   const [tab, setTab] = useState<AppTab>("today");
   const [playPart, setPlayPart] = useState<"activity" | "words">("activity");
   const [notesPart, setNotesPart] = useState<"write" | "saved">("write");
-  const isPhone = useIsPhone();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [littleNotesOpen, setLittleNotesOpen] = useState(false);
   const [selectedMemory, setSelectedMemory] = useState<MemoryEntry | undefined>(undefined);
@@ -160,105 +156,79 @@ export default function App() {
     }
   }
 
-  const masthead = (
-    <DailyMasthead profile={profile} dateLabel={dateLabel} age={age} onSettings={() => setSettingsOpen(true)} />
-  );
-  const dailyMemory = (
-    <DailyMemory
-      prompt={reflection}
-      dateKey={dateKey}
-      profile={profile}
-      childAgeSummary={age.accessibleSummary}
-      memoryEntry={currentMemory}
-      resetKey={noteResetKey}
-      onMemorySaved={handleMemorySaved}
-      onViewLittleNotes={() => (isPhone ? setNotesPart("saved") : setLittleNotesOpen(true))}
-    />
-  );
+  // Which panels show is decided in CSS: one on a phone, two or all four in a wider window.
+  const panelClass = (panel: AppTab) => `phone-panel panel-${panel} ${panel === tab ? "is-current" : ""}`;
 
   return (
     <AppShell motionPreference={profile.motionPreference}>
-      {isPhone ? (
-        <div className="phone">
-          {masthead}
-          {/* Every page stays mounted, so nothing half finished is lost when switching. */}
-          <main className="phone-pages">
-            <section className="phone-panel" hidden={tab !== "today"} aria-label="Today">
-              <div className="phone-scroll">
-                <div className="phone-fill">
-                  <AgeHero profile={profile} />
-                  <DevelopmentInsight insight={insight} />
-                </div>
+      <div className="journal" data-tab={tab}>
+        <DailyMasthead profile={profile} dateLabel={dateLabel} age={age} onSettings={() => setSettingsOpen(true)} />
+        {/* Every page stays mounted, so nothing half finished is lost when switching. */}
+        <main className="phone-pages">
+          <section className={panelClass("today")} aria-label="Today">
+            <div className="phone-scroll">
+              <div className="phone-fill">
+                <AgeHero profile={profile} />
+                <DevelopmentInsight insight={insight} />
               </div>
-            </section>
-            <section className="phone-panel" hidden={tab !== "play"} aria-label="Play">
-              <Segments
-                label="Play"
-                options={[
-                  { id: "activity", label: "Activity" },
-                  { id: "words", label: "Words" }
-                ]}
-                current={playPart}
-                onSelect={setPlayPart}
-              />
-              <div className="phone-scroll" hidden={playPart !== "activity"}>
-                <DailyActivity activity={activity} ideas={eligibleActivities} />
-              </div>
-              <div className="phone-scroll" hidden={playPart !== "words"}>
-                <LanguagePrompt prompt={language} />
-              </div>
-            </section>
-            <div className="phone-panel" hidden={tab !== "meal"}>
-              <PhoneMeal key={meal.id} meal={meal} />
             </div>
-            <section className="phone-panel" hidden={tab !== "notes"} aria-label="Notes">
-              <Segments
-                label="Notes"
-                options={[
-                  { id: "write", label: "Write" },
-                  { id: "saved", label: memoryEntries.length > 0 ? `Saved (${memoryEntries.length})` : "Saved" }
-                ]}
-                current={notesPart}
-                onSelect={setNotesPart}
-              />
-              <div className="phone-scroll" hidden={notesPart !== "write"}>
-                <div className="phone-fill is-writing">
-                  {dailyMemory}
-                  {currentMemory ? <ParentReflection note={parentNote} /> : null}
-                </div>
-              </div>
-              <div className="phone-scroll" hidden={notesPart !== "saved"}>
-                <SavedNotes
-                  entries={memoryEntries}
-                  onOpenMemory={handleOpenMemory}
-                  onOpenBackup={() => setLittleNotesOpen(true)}
-                />
-              </div>
-            </section>
-          </main>
-          <BottomBar current={tab} onSelect={setTab} />
-        </div>
-      ) : (
-        <main className="daily-layout">
-          <div className="daily-portrait">
-            {masthead}
-            <AgeHero profile={profile} />
-          </div>
-          <div className="daily-editorial">
-            <DevelopmentInsight insight={insight} />
-            <DailyActivity activity={activity} ideas={eligibleActivities} />
-            <MealSuggestion meal={meal} />
-            <LanguagePrompt prompt={language} />
-            {dailyMemory}
-            <MemoryBubbleField
-              entries={memoryEntries}
-              onOpenMemory={handleOpenMemory}
-              onViewAll={() => setLittleNotesOpen(true)}
+          </section>
+          <section className={panelClass("play")} aria-label="Play">
+            <Segments
+              label="Play"
+              options={[
+                { id: "activity", label: "Activity" },
+                { id: "words", label: "Words" }
+              ]}
+              current={playPart}
+              onSelect={setPlayPart}
             />
-            <ParentReflection note={parentNote} />
+            <div className="phone-scroll" hidden={playPart !== "activity"}>
+              <DailyActivity activity={activity} ideas={eligibleActivities} />
+            </div>
+            <div className="phone-scroll" hidden={playPart !== "words"}>
+              <LanguagePrompt prompt={language} />
+            </div>
+          </section>
+          <div className={panelClass("meal")}>
+            <PhoneMeal key={meal.id} meal={meal} />
           </div>
+          <section className={panelClass("notes")} aria-label="Notes">
+            <Segments
+              label="Notes"
+              options={[
+                { id: "write", label: "Write" },
+                { id: "saved", label: memoryEntries.length > 0 ? `Saved (${memoryEntries.length})` : "Saved" }
+              ]}
+              current={notesPart}
+              onSelect={setNotesPart}
+            />
+            <div className="phone-scroll" hidden={notesPart !== "write"}>
+              <div className="phone-fill is-writing">
+                <DailyMemory
+                  prompt={reflection}
+                  dateKey={dateKey}
+                  profile={profile}
+                  childAgeSummary={age.accessibleSummary}
+                  memoryEntry={currentMemory}
+                  resetKey={noteResetKey}
+                  onMemorySaved={handleMemorySaved}
+                  onViewLittleNotes={() => setNotesPart("saved")}
+                />
+                {currentMemory ? <ParentReflection note={parentNote} /> : null}
+              </div>
+            </div>
+            <div className="phone-scroll" hidden={notesPart !== "saved"}>
+              <SavedNotes
+                entries={memoryEntries}
+                onOpenMemory={handleOpenMemory}
+                onOpenBackup={() => setLittleNotesOpen(true)}
+              />
+            </div>
+          </section>
         </main>
-      )}
+        <BottomBar current={tab} onSelect={setTab} />
+      </div>
       <SettingsSheet
         open={settingsOpen}
         profile={profile}

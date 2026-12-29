@@ -12,7 +12,7 @@ The app must avoid parenting-dashboard cues, medical tracker language, colorful 
 
 - Primary viewport: 390 x 844 portrait.
 - Supported phone width: 320 to 430.
-- Desktop: centered mobile journal column, not an expanded dashboard.
+- Desktop: the same four pages side by side, not an expanded dashboard.
 - Use `100dvh`, safe-area padding, 44px touch targets, and no horizontal scrolling.
 
 ## Color Tokens
@@ -39,7 +39,7 @@ Balance: about 90% neutral, 9% sage, 1% apricot. Apricot is reserved for quiet m
 
 ## Layout
 
-- Desktop: one continuous vertical story.
+- The app always fits the window: one page on a phone, a side bar when it is turned, two pages from 900px, all four from 1400px.
 - Phones: four sections (Today, Play, Meal, Notes) that each fit one screen, above a fixed bottom bar.
 - Mobile padding: about 20px plus safe-area insets.
 - Max reading width: 680px.

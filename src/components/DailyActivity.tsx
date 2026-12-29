@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ActivityIdea } from "../types/content";
-import { TextAction } from "./TextAction";
 
 interface DailyActivityProps {
   activity: ActivityIdea;
@@ -27,12 +26,10 @@ export function DailyActivity({ activity, ideas }: DailyActivityProps) {
   function showAnotherIdea() {
     setIndex((currentIndex) => (currentIndex + 1) % Math.max(orderedIdeas.length, 1));
     // The button sits at the end of a tall card, so bring the new title back into view.
-    const phonePage = sectionRef.current?.closest(".phone-scroll");
+    const page = sectionRef.current?.closest(".phone-scroll");
 
-    if (phonePage) {
-      phonePage.scrollTop = 0;
-    } else {
-      sectionRef.current?.scrollIntoView({ block: "start" });
+    if (page) {
+      page.scrollTop = 0;
     }
   }
 
@@ -74,9 +71,9 @@ export function DailyActivity({ activity, ideas }: DailyActivityProps) {
               </div>
             ) : null}
           </div>
-          <TextAction onClick={showAnotherIdea}>
+          <button className="text-action" type="button" onClick={showAnotherIdea}>
             Another idea
-          </TextAction>
+          </button>
         </div>
       </div>
     </section>
