@@ -2,7 +2,7 @@
   "name": "Teddy, Today",
   "short_name": "Teddy, Today",
   "start_url": "/",
-  "display": "browser",
+  "display": "standalone",
   "background_color": "#f5f1e9",
   "theme_color": "#f5f1e9",
   "icons": [

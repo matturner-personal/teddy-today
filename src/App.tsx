@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { AgeHero } from "./components/AgeHero";
 import { AppShell } from "./components/AppShell";
+import { BottomBar, type AppTab } from "./components/BottomBar";
 import { DailyActivity } from "./components/DailyActivity";
 import { DailyMasthead } from "./components/DailyMasthead";
 import { DailyMemory } from "./components/DailyMemory";
@@ -43,6 +44,7 @@ import type { MemoryEntry } from "./types/memory";
 
 export default function App() {
   const [profile, setProfile] = useState<ChildProfile>(() => loadProfile(DEFAULT_CHILD_PROFILE));
+  const [tab, setTab] = useState<AppTab>("today");
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [littleNotesOpen, setLittleNotesOpen] = useState(false);
   const [selectedMemory, setSelectedMemory] = useState<MemoryEntry | undefined>(undefined);
@@ -86,6 +88,12 @@ export default function App() {
     const eligible = getEligibleContentForAge(activities, ageMonths);
     return eligible.length > 0 ? eligible : activities;
   }, [ageMonths]);
+
+  function handleSelectTab(nextTab: AppTab) {
+    setTab(nextTab);
+    // A new section opens at its top straight away; tapping the open one glides back up.
+    window.scrollTo({ top: 0, behavior: nextTab === tab ? "auto" : "instant" });
+  }
 
   function handleResetNote() {
     clearDailyNote(dateKey);
@@ -152,7 +160,7 @@ export default function App() {
   }
 
   return (
-    <AppShell motionPreference={profile.motionPreference}>
+    <AppShell motionPreference={profile.motionPreference} tab={tab}>
       <main className="daily-layout">
         <div className="daily-portrait">
           <DailyMasthead profile={profile} dateLabel={dateLabel} age={age} onSettings={() => setSettingsOpen(true)} />
@@ -181,6 +189,7 @@ export default function App() {
           <ParentReflection note={parentNote} />
         </div>
       </main>
+      <BottomBar current={tab} onSelect={handleSelectTab} />
       <SettingsSheet
         open={settingsOpen}
         profile={profile}

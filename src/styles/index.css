@@ -945,6 +945,129 @@ li {
   text-align: left;
 }
 
+.meal-page,
+.bottom-bar {
+  display: none;
+}
+
+.meal-sheet-intro {
+  margin-bottom: var(--space-4);
+}
+
+@media (max-width: 767px) {
+  .journal-shell {
+    padding-bottom: calc(100px + env(safe-area-inset-bottom));
+  }
+
+  .app-frame:not([data-tab="today"]) :is(.age-hero, .insight-section, .parent-note),
+  .app-frame:not([data-tab="play"]) :is(.activity-section, .language-section),
+  .app-frame:not([data-tab="meal"]) .meal-section,
+  .app-frame:not([data-tab="notes"]) :is(.memory-section, .little-notes-section) {
+    display: none;
+  }
+
+  .age-hero {
+    min-height: 0;
+    padding: var(--space-5) 0 0;
+  }
+
+  .insight-section {
+    margin-top: 56px;
+  }
+
+  .parent-note,
+  .little-notes-section + .parent-note {
+    margin-top: 56px;
+  }
+
+  .activity-section,
+  .meal-section,
+  .memory-section {
+    margin-top: var(--space-3);
+    padding-top: 0;
+  }
+
+  .language-section {
+    margin-top: var(--space-6);
+  }
+
+  .meal-feature {
+    display: none;
+  }
+
+  .meal-page {
+    display: block;
+  }
+
+  .meal-page h2 {
+    font-family: var(--display);
+    font-size: clamp(2.1rem, 9vw, 2.6rem);
+    font-weight: 400;
+    line-height: 1.02;
+  }
+
+  .meal-page > p:not(.micro-label) {
+    margin-top: var(--space-3);
+  }
+
+  .meal-page .meal-sheet-layout {
+    margin-top: var(--space-5);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--hairline);
+  }
+
+  .bottom-bar {
+    position: fixed;
+    z-index: 10;
+    inset: auto 0 0;
+    display: flex;
+    padding: 0 8px env(safe-area-inset-bottom);
+    border-top: 1px solid var(--hairline);
+    background: var(--paper);
+  }
+
+  .bottom-bar button {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 60px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--muted-ink);
+    font-size: 0.72rem;
+    font-weight: 500;
+    line-height: 1.1;
+    cursor: pointer;
+  }
+
+  .bottom-bar button:focus-visible {
+    outline-offset: -4px;
+  }
+
+  .bottom-bar button[aria-current] {
+    color: var(--focus);
+    font-weight: 600;
+  }
+
+  .bottom-bar svg {
+    width: 23px;
+    height: 23px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .bottom-bar button[aria-current] svg {
+    fill: var(--sage-tint);
+  }
+}
+
 @keyframes reveal {
   from {
     opacity: 0;

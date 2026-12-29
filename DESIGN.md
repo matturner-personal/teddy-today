@@ -39,7 +39,8 @@ Balance: about 90% neutral, 9% sage, 1% apricot. Apricot is reserved for quiet m
 
 ## Layout
 
-- One continuous vertical story.
+- Desktop: one continuous vertical story.
+- Phones: four sections (Today, Play, Meal, Notes) behind a fixed bottom bar.
 - Mobile padding: about 20px plus safe-area insets.
 - Max reading width: 680px.
 - Major section spacing: 72 to 96px.
