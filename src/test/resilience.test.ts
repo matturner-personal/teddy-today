@@ -8,6 +8,7 @@ import {
   parentNotes,
   reflectionPrompts
 } from "../content";
+import type { BaseDailyContent } from "../types/content";
 import { getEligibleContentForAge, selectNonRepeatingDailyContent } from "../utils/contentSelection";
 import { getMemoryEntries, importMemoryEntries, saveMemoryEntry } from "../utils/memoryStorage";
 import { exportMemoryEntriesAsJson } from "../utils/memoryExport";
@@ -23,7 +24,14 @@ function createStorage(initial: Record<string, string> = {}) {
   };
 }
 
-const library = { activities, developmentInsights, languagePrompts, meals, parentNotes, reflectionPrompts };
+const library: Record<string, BaseDailyContent[]> = {
+  activities,
+  developmentInsights,
+  languagePrompts,
+  meals,
+  parentNotes,
+  reflectionPrompts
+};
 const note = { childName: "Teddy", childAgeSummary: "1 year", prompt: "Prompt" };
 
 describe("daily content library", () => {
