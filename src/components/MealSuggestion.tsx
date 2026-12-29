@@ -1,7 +1,6 @@
 import { useState } from "react";
 import type { MealIdea } from "../types/content";
 import { MealBottomSheet } from "./MealBottomSheet";
-import { MealRecipe } from "./MealRecipe";
 
 interface MealSuggestionProps {
   meal: MealIdea;
@@ -29,19 +28,6 @@ export function MealSuggestion({ meal }: MealSuggestionProps) {
           <span className="meal-action">See the recipe</span>
         </span>
       </button>
-      <div className="meal-page">
-        <p className="micro-label">Taste of the day</p>
-        <h2>{meal.title}</h2>
-        <p>{meal.body}</p>
-        {meal.metadata ? (
-          <ul className="metadata-list" aria-label="Meal details">
-            {meal.metadata.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-        ) : null}
-        <MealRecipe meal={meal} />
-      </div>
       <MealBottomSheet meal={meal} open={open} onClose={() => setOpen(false)} />
     </section>
   );

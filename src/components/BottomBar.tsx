@@ -40,7 +40,7 @@ interface BottomBarProps {
   onSelect: (tab: AppTab) => void;
 }
 
-/** Phones show one section at a time. Wider screens show the whole journal and hide this bar. */
+/** Phone navigation: one section at a time. */
 export function BottomBar({ current, onSelect }: BottomBarProps) {
   return (
     <nav className="bottom-bar" aria-label="Sections">
