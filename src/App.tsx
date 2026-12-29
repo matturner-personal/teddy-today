@@ -22,8 +22,10 @@ import {
   reflectionPrompts
 } from "./content";
 import { useDailyContent } from "./hooks/useDailyContent";
+import { useNow } from "./hooks/useNow";
 import { getEligibleContentForAge } from "./utils/contentSelection";
 import { calculateExactAge, formatCurrentDate } from "./utils/age";
+import { downloadFile } from "./utils/download";
 import { exportMemoryEntriesAsText } from "./utils/memoryExport";
 import {
   deleteMemoryEntry,
@@ -39,16 +41,6 @@ import {
 } from "./utils/storage";
 import type { MemoryEntry } from "./types/memory";
 
-function downloadTextFile(filename: string, content: string): void {
-  const blob = new Blob([content], { type: "text/plain" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = filename;
-  link.click();
-  URL.revokeObjectURL(url);
-}
-
 export default function App() {
   const [profile, setProfile] = useState<ChildProfile>(() => loadProfile(DEFAULT_CHILD_PROFILE));
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -57,16 +49,12 @@ export default function App() {
   const [historyRefreshKey, setHistoryRefreshKey] = useState(0);
   const [noteResetKey, setNoteResetKey] = useState(0);
   const [memoryEntries, setMemoryEntries] = useState<MemoryEntry[]>(() => getMemoryEntries());
-  const [referenceDate, setReferenceDate] = useState(() => new Date());
+  const [returnToLittleNotes, setReturnToLittleNotes] = useState(false);
+  const referenceDate = useNow(60_000);
 
   useEffect(() => {
     saveProfile(profile);
   }, [profile]);
-
-  useEffect(() => {
-    const intervalId = window.setInterval(() => setReferenceDate(new Date()), 60_000);
-    return () => window.clearInterval(intervalId);
-  }, []);
 
   const age = useMemo(() => calculateExactAge(profile, referenceDate), [profile, referenceDate]);
   const dateKey = useMemo(
@@ -119,8 +107,14 @@ export default function App() {
   }
 
   function handleOpenMemory(entry: MemoryEntry) {
+    setReturnToLittleNotes(littleNotesOpen);
     setSelectedMemory(entry);
     setLittleNotesOpen(false);
+  }
+
+  function handleCloseMemory() {
+    setSelectedMemory(undefined);
+    setLittleNotesOpen(returnToLittleNotes);
   }
 
   function handleUpdateMemory(id: string, response: string) {
@@ -136,7 +130,7 @@ export default function App() {
   function handleDeleteMemory(id: string) {
     deleteMemoryEntry(id);
     setMemoryEntries(getMemoryEntries());
-    setSelectedMemory(undefined);
+    handleCloseMemory();
   }
 
   async function handleExportLittleNotes(): Promise<string> {
@@ -152,7 +146,7 @@ export default function App() {
       await navigator.clipboard.writeText(text);
       return "Copied Little Notes as text.";
     } catch {
-      downloadTextFile("teddy-little-notes.txt", text);
+      downloadFile("teddy-little-notes.txt", text, "text/plain");
       return "Downloaded Little Notes as text.";
     }
   }
@@ -192,6 +186,7 @@ export default function App() {
         profile={profile}
         onClose={() => setSettingsOpen(false)}
         onChange={setProfile}
+        hasTodayNote={Boolean(currentMemory)}
         onResetNote={handleResetNote}
         onClearHistory={handleClearHistory}
         onOpenLittleNotes={() => {
@@ -205,11 +200,12 @@ export default function App() {
         open={littleNotesOpen}
         onClose={() => setLittleNotesOpen(false)}
         onOpenMemory={handleOpenMemory}
+        onImported={() => setMemoryEntries(getMemoryEntries())}
       />
       <MemoryDetailSheet
         entry={selectedMemory}
         open={Boolean(selectedMemory)}
-        onClose={() => setSelectedMemory(undefined)}
+        onClose={handleCloseMemory}
         onUpdate={handleUpdateMemory}
         onDelete={handleDeleteMemory}
       />

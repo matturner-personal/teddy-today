@@ -1,13 +1,6 @@
 import type { MemoryEntry } from "../types/memory";
 import { MemoryBubble } from "./MemoryBubble";
 
-const DEMO_MEMORY_BUBBLES = [
-  "Stacked two cups and looked back",
-  "Pointed at the bird outside",
-  "Tried the spoon by himself",
-  "Laughed when the tower fell"
-];
-
 interface MemoryBubbleFieldProps {
   entries: MemoryEntry[];
   onOpenMemory: (entry: MemoryEntry) => void;
@@ -15,35 +8,30 @@ interface MemoryBubbleFieldProps {
 }
 
 export function MemoryBubbleField({ entries, onOpenMemory, onViewAll }: MemoryBubbleFieldProps) {
-  const realPreviewEntries = entries.slice(0, 7);
-  // Development-only visual filler: remove once real note volume is enough to judge the composition.
-  const demoPreviewEntries = DEMO_MEMORY_BUBBLES.slice(0, Math.max(0, 4 - realPreviewEntries.length));
+  const previewEntries = entries.slice(0, 7);
 
   return (
     <section className="story-section little-notes-section" aria-labelledby="little-notes-heading">
       <p className="micro-label">Little Notes</p>
       <h2 id="little-notes-heading">Small things, saved softly.</h2>
       <p className="little-notes-line">Tiny moments you noticed, gathered over time.</p>
-      <div className="memory-bubble-field" aria-label="Recent little notes preview">
-        {realPreviewEntries.map((entry, index) => (
-          <MemoryBubble key={entry.id} entry={entry} index={index} onOpen={onOpenMemory} />
-        ))}
-        {demoPreviewEntries.map((excerpt, demoIndex) => {
-          const index = realPreviewEntries.length + demoIndex;
-
-          return (
-            <MemoryBubble
-              key={`demo-memory-${demoIndex}`}
-              excerpt={excerpt}
-              caption="Sample"
-              index={index}
-              isDemo
-            />
-          );
-        })}
-      </div>
+      {previewEntries.length === 0 ? (
+        <div className="little-notes-empty">
+          <p>Nothing here yet.</p>
+          <span>Save one small thing you noticed today and it will appear here.</span>
+        </div>
+      ) : (
+        <div
+          className={`memory-bubble-field ${previewEntries.length <= 2 ? "is-few" : ""}`}
+          aria-label="Recent little notes preview"
+        >
+          {previewEntries.map((entry, index) => (
+            <MemoryBubble key={entry.id} entry={entry} index={index} onOpen={onOpenMemory} />
+          ))}
+        </div>
+      )}
       <button className="text-action little-notes-view-all" type="button" onClick={onViewAll}>
-        View all little notes
+        {previewEntries.length === 0 ? "Restore from a backup" : "View all little notes"}
       </button>
     </section>
   );

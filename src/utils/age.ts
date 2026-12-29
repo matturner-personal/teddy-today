@@ -113,16 +113,13 @@ export function calculateExactAge(profile: ChildProfile, now = new Date()): Exac
     anchorInstant = zonedTimeToUtc(anchorParts, profile.birthTimeZone);
   }
 
-  let remainingDays = 0;
-  while (remainingDays < 40) {
-    const nextDayParts = addDaysToLocalDateTime(anchorParts, remainingDays + 1);
-    const nextDayInstant = zonedTimeToUtc(nextDayParts, profile.birthTimeZone);
-
-    if (nextDayInstant.getTime() > now.getTime()) {
-      break;
-    }
-
-    remainingDays += 1;
+  // Start from the calendar difference and step back if today's anniversary time has not come yet.
+  let remainingDays = Math.max(0, getLocalDateDistanceInDays(anchorParts, nowParts));
+  while (
+    remainingDays > 0 &&
+    zonedTimeToUtc(addDaysToLocalDateTime(anchorParts, remainingDays), profile.birthTimeZone).getTime() > now.getTime()
+  ) {
+    remainingDays -= 1;
   }
 
   const years = Math.floor(totalCalendarMonths / 12);

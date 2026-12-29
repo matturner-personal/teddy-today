@@ -1,8 +1,9 @@
-import type { ChildProfile } from "../config/profile";
+import { TIMEZONE_OPTIONS, type ChildProfile } from "../config/profile";
 import type { BaseDailyContent, DailyContentCategory } from "../types/content";
 import {
   type ContentHistoryEntry,
   type RecentContentHistory,
+  getEligibleContentForAge,
   selectNonRepeatingDailyContent,
   trimHistory
 } from "./contentSelection";
@@ -22,7 +23,12 @@ function getStorage(): StorageLike | undefined {
     return undefined;
   }
 
-  return window.localStorage;
+  try {
+    return window.localStorage;
+  } catch {
+    // Some privacy modes throw on access.
+    return undefined;
+  }
 }
 
 function readJson<T>(key: string, fallback: T, storage = getStorage()): T {
@@ -43,11 +49,40 @@ function writeJson<T>(key: string, value: T, storage = getStorage()): void {
     return;
   }
 
-  storage.setItem(key, JSON.stringify(value));
+  try {
+    storage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Storage can be full or blocked. The app still works for this visit.
+  }
 }
 
-export function loadProfile(defaultProfile: ChildProfile): ChildProfile {
-  return { ...defaultProfile, ...readJson<Partial<ChildProfile>>(PROFILE_KEY, {}) };
+export function isValidBirthDate(value: unknown): value is string {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return false;
+  }
+
+  const date = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value) && value >= "1900-01-01";
+}
+
+export function isValidBirthTime(value: unknown): value is string {
+  return typeof value === "string" && /^([01]\d|2[0-3]):[0-5]\d/.test(value);
+}
+
+/** Falls back field by field, because one bad stored value would otherwise stop the app opening. */
+export function loadProfile(defaultProfile: ChildProfile, storage = getStorage()): ChildProfile {
+  const stored = readJson<Partial<ChildProfile> | null>(PROFILE_KEY, {}, storage) ?? {};
+  const profile = { ...defaultProfile, ...stored };
+
+  return {
+    ...profile,
+    name: typeof profile.name === "string" && profile.name.trim() ? profile.name : defaultProfile.name,
+    birthDate: isValidBirthDate(profile.birthDate) ? profile.birthDate : defaultProfile.birthDate,
+    birthTime: isValidBirthTime(profile.birthTime) ? profile.birthTime : defaultProfile.birthTime,
+    birthTimeZone: TIMEZONE_OPTIONS.includes(profile.birthTimeZone)
+      ? profile.birthTimeZone
+      : defaultProfile.birthTimeZone
+  };
 }
 
 export function saveProfile(profile: ChildProfile): void {
@@ -89,8 +124,9 @@ export function getStoredDailySelection<T extends BaseDailyContent>(
 
   if (sameDay) {
     const selected = items.find((item) => item.id === sameDay.id);
+    const isRightAge = selected && ageMonths >= selected.minAgeMonths && ageMonths < selected.maxAgeMonths;
 
-    if (selected && ageMonths >= selected.minAgeMonths && ageMonths < selected.maxAgeMonths) {
+    if (selected && (isRightAge || getEligibleContentForAge(items, ageMonths).length === 0)) {
       return selected;
     }
   }
@@ -100,7 +136,7 @@ export function getStoredDailySelection<T extends BaseDailyContent>(
     category,
     ageMonths,
     dateKey,
-    recentEntries: entries,
+    recentEntries: entries.filter((entry) => entry.dateKey !== dateKey),
     allowNeighbouringFallback: true
   });
 

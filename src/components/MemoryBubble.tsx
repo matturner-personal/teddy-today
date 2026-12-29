@@ -2,12 +2,9 @@ import type { CSSProperties } from "react";
 import type { MemoryEntry } from "../types/memory";
 
 interface MemoryBubbleProps {
-  entry?: MemoryEntry;
-  excerpt?: string;
-  caption?: string;
+  entry: MemoryEntry;
   index: number;
-  isDemo?: boolean;
-  onOpen?: (entry: MemoryEntry) => void;
+  onOpen: (entry: MemoryEntry) => void;
 }
 
 function formatBubbleDate(dateKey: string): string {
@@ -47,33 +44,19 @@ function getBubbleStyle(index: number): CSSProperties {
   } as CSSProperties;
 }
 
-export function MemoryBubble({ entry, excerpt, caption, index, isDemo = false, onOpen }: MemoryBubbleProps) {
-  const bubbleExcerpt = excerpt ?? entry?.excerpt ?? "";
-  const bubbleCaption = caption ?? (entry ? formatBubbleDate(entry.date) : "");
-  const className = `memory-bubble is-tone-${index % 4} ${isDemo ? "is-demo" : ""}`;
-  const label = isDemo
-    ? `Sample little note: ${bubbleExcerpt}`
-    : `Memory from ${bubbleCaption}: ${bubbleExcerpt}`;
-
-  if (!entry || !onOpen) {
-    return (
-      <div className={className} style={getBubbleStyle(index)} role="note" aria-label={label}>
-        <span className="memory-bubble-text">{bubbleExcerpt}</span>
-        <span className="memory-bubble-date">{bubbleCaption}</span>
-      </div>
-    );
-  }
+export function MemoryBubble({ entry, index, onOpen }: MemoryBubbleProps) {
+  const date = formatBubbleDate(entry.date);
 
   return (
     <button
-      className={className}
+      className={`memory-bubble is-tone-${index % 4}`}
       type="button"
       style={getBubbleStyle(index)}
-      aria-label={label}
+      aria-label={`Memory from ${date}: ${entry.excerpt}`}
       onClick={() => onOpen(entry)}
     >
-      <span className="memory-bubble-text">{bubbleExcerpt}</span>
-      <span className="memory-bubble-date">{bubbleCaption}</span>
+      <span className="memory-bubble-text">{entry.excerpt}</span>
+      <span className="memory-bubble-date">{date}</span>
     </button>
   );
 }

@@ -4,7 +4,7 @@ import type { ChildProfile } from "../config/profile";
 import type { ReflectionPrompt } from "../types/content";
 import type { MemoryEntry } from "../types/memory";
 import { saveMemoryEntry } from "../utils/memoryStorage";
-import { getDailyNote } from "../utils/storage";
+import { clearDailyNote, getDailyNote, saveDailyNote } from "../utils/storage";
 
 interface DailyMemoryProps {
   prompt: ReflectionPrompt;
@@ -34,8 +34,22 @@ export function DailyMemory({
   const [savedMessage, setSavedMessage] = useState("");
   const [validationMessage, setValidationMessage] = useState("");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const draftDateRef = useRef(dateKey);
 
   useEffect(() => {
+    const previousDate = draftDateRef.current;
+
+    // Midnight passed with something half written: carry it over instead of clearing it.
+    if (previousDate !== dateKey) {
+      const draft = getDailyNote(previousDate);
+      draftDateRef.current = dateKey;
+
+      if (draft && !savedMemoryId && !getDailyNote(dateKey)) {
+        saveDailyNote(dateKey, draft);
+        clearDailyNote(previousDate);
+      }
+    }
+
     setValue(savedMemoryResponse ?? getDailyNote(dateKey));
     setIsEditing(!savedMemoryId);
     setValidationMessage("");
@@ -73,6 +87,11 @@ export function DailyMemory({
     setIsEditing(false);
   }
 
+  function handleCancel() {
+    setValue(savedMemoryResponse ?? "");
+    setIsEditing(false);
+  }
+
   function handleEdit() {
     setIsEditing(true);
     window.setTimeout(() => textareaRef.current?.focus(), 0);
@@ -95,6 +114,9 @@ export function DailyMemory({
                 maxLength={280}
                 onChange={(event) => {
                   setValue(event.target.value);
+                  if (!memoryEntry) {
+                    saveDailyNote(dateKey, event.target.value);
+                  }
                   setValidationMessage("");
                   setSavedMessage("");
                 }}
@@ -110,7 +132,7 @@ export function DailyMemory({
                 {memoryEntry ? "Save changes" : "Save"}
               </button>
               {memoryEntry ? (
-                <button className="text-action" type="button" onClick={() => setIsEditing(false)}>
+                <button className="text-action" type="button" onClick={handleCancel}>
                   Cancel
                 </button>
               ) : null}

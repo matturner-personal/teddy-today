@@ -52,6 +52,8 @@ select {
 
 button {
   color: inherit;
+  /* Removes the double-tap delay on phones. */
+  touch-action: manipulation;
 }
 
 button,
@@ -189,6 +191,7 @@ li {
 }
 
 .age-heading {
+  font-weight: 400;
   display: grid;
   grid-template-columns: min-content 1fr;
   align-items: end;
@@ -328,6 +331,10 @@ li {
   font-size: 0.96rem;
 }
 
+.activity-section {
+  scroll-margin-top: calc(16px + env(safe-area-inset-top));
+}
+
 .activity-panel {
   position: relative;
   overflow: hidden;
@@ -427,10 +434,17 @@ li {
   line-height: 1.03;
 }
 
-.meal-copy > span:not(.meal-title):not(.micro-label):not(.metadata-list) {
+.meal-copy > span:not(.meal-title):not(.micro-label):not(.metadata-list):not(.meal-action) {
   color: var(--muted-ink);
   font-size: 0.94rem;
   line-height: 1.5;
+}
+
+.meal-action {
+  margin-top: var(--space-2);
+  color: var(--focus);
+  font-size: 0.92rem;
+  font-weight: 600;
 }
 
 .meal-metadata {
@@ -615,6 +629,14 @@ li {
   min-height: 318px;
   margin-top: var(--space-5);
   overflow: hidden;
+  /* Skips drawing and pauses the drifting notes while they are off screen. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 318px;
+}
+
+.memory-bubble-field.is-few,
+.daily-editorial .memory-bubble-field.is-few {
+  min-height: 176px;
 }
 
 .little-notes-full-field {
@@ -622,9 +644,7 @@ li {
   flex-wrap: wrap;
   align-items: flex-start;
   gap: 18px 14px;
-  max-height: 52dvh;
   margin-top: var(--space-5);
-  overflow: auto;
   padding: 2px 2px 8px 0;
 }
 
@@ -669,10 +689,6 @@ li {
 
 .memory-bubble.is-tone-3 {
   background: rgba(255, 252, 247, 0.62);
-}
-
-.memory-bubble.is-demo {
-  cursor: default;
 }
 
 .memory-bubble-text {
@@ -832,6 +848,7 @@ li {
   left: 0;
   max-height: min(86dvh, 760px);
   overflow: auto;
+  overscroll-behavior: contain;
   padding:
     var(--space-4)
     max(20px, env(safe-area-inset-right))
@@ -1253,6 +1270,12 @@ li {
   .journal-shell {
     padding-right: max(16px, env(safe-area-inset-right));
     padding-left: max(16px, env(safe-area-inset-left));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
   }
 }
 

@@ -20,6 +20,12 @@ const focusableSelector = [
 
 export function Sheet({ open, title, onClose, children }: SheetProps) {
   const sheetRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+
+  // Kept in a ref so a parent re-render never re-runs the effect below and steals focus mid-typing.
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     if (!open) {
@@ -37,7 +43,7 @@ export function Sheet({ open, title, onClose, children }: SheetProps) {
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
-        onClose();
+        onCloseRef.current();
         return;
       }
 
@@ -70,9 +76,9 @@ export function Sheet({ open, title, onClose, children }: SheetProps) {
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = previousOverflow;
-      previousFocus?.focus();
+      previousFocus?.focus({ preventScroll: true });
     };
-  }, [onClose, open]);
+  }, [open]);
 
   if (!open) {
     return null;

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import type { ChildProfile } from "../config/profile";
-import { useCurrentSecond } from "../hooks/useCurrentSecond";
+import { useNow } from "../hooks/useNow";
 import { calculateExactAge, formatLargeNumber, formatUnit } from "../utils/age";
 
 interface AgeHeroProps {
@@ -46,10 +46,11 @@ function getSecondaryLabel(mode: SecondaryMode, age: ReturnType<typeof calculate
 }
 
 export function AgeHero({ profile }: AgeHeroProps) {
-  const now = useCurrentSecond();
-  const age = useMemo(() => calculateExactAge(profile, now), [now, profile]);
   const [modeIndex, setModeIndex] = useState(0);
   const secondaryMode = secondaryModes[modeIndex];
+  // Only the seconds view needs to update every second.
+  const now = useNow(secondaryMode === "seconds" ? 1_000 : 60_000);
+  const age = useMemo(() => calculateExactAge(profile, now), [now, profile]);
   const secondaryLabel = getSecondaryLabel(secondaryMode, age);
 
   function cycleMode() {

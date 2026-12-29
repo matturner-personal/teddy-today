@@ -25,6 +25,7 @@ export function MealSuggestion({ meal }: MealSuggestionProps) {
               ))}
             </span>
           ) : null}
+          <span className="meal-action">See the recipe</span>
         </span>
       </button>
       <MealBottomSheet meal={meal} open={open} onClose={() => setOpen(false)} />

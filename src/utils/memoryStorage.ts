@@ -14,7 +14,11 @@ function getBrowserStorage(): MemoryStorageLike | undefined {
     return undefined;
   }
 
-  return window.localStorage;
+  try {
+    return window.localStorage;
+  } catch {
+    return undefined;
+  }
 }
 
 export function isLocalStorageAvailable(storage = getBrowserStorage()): boolean {
@@ -43,6 +47,7 @@ function isMemoryEntry(value: unknown): value is MemoryEntry {
   return (
     typeof entry.id === "string" &&
     typeof entry.date === "string" &&
+    /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(entry.date) &&
     typeof entry.childName === "string" &&
     typeof entry.childAgeSummary === "string" &&
     typeof entry.prompt === "string" &&
@@ -179,4 +184,47 @@ export function deleteMemoryEntry(id: string, storage = getBrowserStorage()): bo
   }
 
   return writeEntries(nextEntries, storage);
+}
+
+export interface ImportResult {
+  added: number;
+  skipped: number;
+}
+
+/** Adds notes from a backup. A day that already has a note on this device is always left alone. */
+export function importMemoryEntries(json: string, storage = getBrowserStorage()): ImportResult | undefined {
+  let parsed: unknown;
+
+  try {
+    parsed = JSON.parse(json);
+  } catch {
+    return undefined;
+  }
+
+  if (!Array.isArray(parsed)) {
+    return undefined;
+  }
+
+  const incoming = parsed.filter(isMemoryEntry);
+
+  if (incoming.length === 0 && parsed.length > 0) {
+    return undefined;
+  }
+
+  const byDate = new Map(readEntries(storage).map((entry) => [entry.date, entry]));
+  const countBefore = byDate.size;
+
+  for (const entry of incoming) {
+    if (!byDate.has(entry.date)) {
+      byDate.set(entry.date, { ...entry, id: `memory-${entry.date}` });
+    }
+  }
+
+  const added = byDate.size - countBefore;
+
+  if (added > 0 && !writeEntries([...byDate.values()], storage)) {
+    return undefined;
+  }
+
+  return { added, skipped: incoming.length - added };
 }

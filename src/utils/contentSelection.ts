@@ -52,6 +52,13 @@ function getSafeNeighbouringContent<T extends BaseDailyContent>(items: T[], ageM
   });
 }
 
+/** Once a child outgrows everything written so far, keep using the oldest content rather than the youngest. */
+function getClosestYoungerContent<T extends BaseDailyContent>(items: T[], ageMonths: number): T[] {
+  const younger = items.filter((item) => item.maxAgeMonths <= ageMonths);
+  const closestMax = Math.max(...younger.map((item) => item.maxAgeMonths));
+  return younger.filter((item) => item.maxAgeMonths === closestMax);
+}
+
 export function selectNonRepeatingDailyContent<T extends BaseDailyContent>({
   items,
   category,
@@ -62,8 +69,16 @@ export function selectNonRepeatingDailyContent<T extends BaseDailyContent>({
   allowNeighbouringFallback = false
 }: SelectionOptions<T>): T | undefined {
   const eligible = getEligibleContentForAge(items, ageMonths);
-  const source =
-    eligible.length > 0 || !allowNeighbouringFallback ? eligible : getSafeNeighbouringContent(items, ageMonths);
+  let source = eligible;
+
+  if (source.length === 0 && allowNeighbouringFallback) {
+    source = getSafeNeighbouringContent(items, ageMonths);
+
+    if (source.length === 0) {
+      source = getClosestYoungerContent(items, ageMonths);
+    }
+  }
+
   const ordered = orderFromDailySeed(source, `${dateKey}:${category}:${ageMonths}`);
 
   if (ordered.length === 0) {
@@ -72,7 +87,14 @@ export function selectNonRepeatingDailyContent<T extends BaseDailyContent>({
 
   const recentIds = getRecentIds(recentEntries, recentWindowDays);
   const unseen = ordered.find((item) => !recentIds.has(item.id));
-  return unseen ?? ordered[0];
+
+  if (unseen) {
+    return unseen;
+  }
+
+  // Everything has been shown recently, so bring back whichever was shown longest ago.
+  const lastShown = (item: T) => recentEntries.map((entry) => entry.id).lastIndexOf(item.id);
+  return ordered.reduce((oldest, item) => (lastShown(item) < lastShown(oldest) ? item : oldest));
 }
 
 export function trimHistory(entries: ContentHistoryEntry[], windowSize = 45): ContentHistoryEntry[] {
