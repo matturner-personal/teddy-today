@@ -1,3 +1,4 @@
+import { ArrowRight } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { ChildProfile } from "../config/profile";
 import { useNow } from "../hooks/useNow";
@@ -10,6 +11,16 @@ interface AgeHeroProps {
 type SecondaryMode = "months" | "weeks" | "days" | "hours" | "minutes" | "seconds" | "milestone";
 
 const secondaryModes: SecondaryMode[] = ["months", "weeks", "days", "hours", "minutes", "seconds", "milestone"];
+
+const modeNames: Record<SecondaryMode, string> = {
+  months: "months",
+  weeks: "weeks",
+  days: "days",
+  hours: "hours",
+  minutes: "minutes",
+  seconds: "seconds",
+  milestone: "countdown"
+};
 
 function formatLargeUnit(value: number, singular: string, pluralLabel = `${singular}s`): string {
   return `${formatLargeNumber(value)} ${value === 1 ? singular : pluralLabel}`;
@@ -48,6 +59,7 @@ function getSecondaryLabel(mode: SecondaryMode, age: ReturnType<typeof calculate
 export function AgeHero({ profile }: AgeHeroProps) {
   const [modeIndex, setModeIndex] = useState(0);
   const secondaryMode = secondaryModes[modeIndex];
+  const nextModeName = modeNames[secondaryModes[(modeIndex + 1) % secondaryModes.length]];
   // Only the seconds view needs to update every second.
   const now = useNow(secondaryMode === "seconds" ? 1_000 : 60_000);
   const age = useMemo(() => calculateExactAge(profile, now), [now, profile]);
@@ -88,8 +100,12 @@ export function AgeHero({ profile }: AgeHeroProps) {
 
       <p className="sr-only">{profile.name} is {age.accessibleSummary} old.</p>
 
-      <button className="age-secondary" type="button" onClick={cycleMode} aria-label="Cycle secondary age format">
-        <span aria-hidden="true">{secondaryLabel}</span>
+      <button className="age-secondary" type="button" onClick={cycleMode} aria-label={`${secondaryLabel}. Show ${nextModeName}`}>
+        <span className="age-secondary-value">{secondaryLabel}</span>
+        <span className="age-secondary-next">
+          Show {nextModeName}
+          <ArrowRight aria-hidden="true" size={16} />
+        </span>
       </button>
 
       {age.isMonthlyMilestone ? <div className="monthly-flourish" aria-hidden="true" /> : null}

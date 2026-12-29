@@ -68,22 +68,24 @@ function SettingsForm({
           onChange={(event) => updateDraft("name", event.target.value, event.target.value.trim().length > 0)}
         />
       </label>
-      <label>
-        <span>Birth date</span>
-        <input
-          type="date"
-          value={draft.birthDate}
-          onChange={(event) => updateDraft("birthDate", event.target.value, isValidBirthDate(event.target.value))}
-        />
-      </label>
-      <label>
-        <span>Birth time</span>
-        <input
-          type="time"
-          value={draft.birthTime}
-          onChange={(event) => updateDraft("birthTime", event.target.value, isValidBirthTime(event.target.value))}
-        />
-      </label>
+      <div className="settings-row">
+        <label>
+          <span>Birth date</span>
+          <input
+            type="date"
+            value={draft.birthDate}
+            onChange={(event) => updateDraft("birthDate", event.target.value, isValidBirthDate(event.target.value))}
+          />
+        </label>
+        <label>
+          <span>Birth time</span>
+          <input
+            type="time"
+            value={draft.birthTime}
+            onChange={(event) => updateDraft("birthTime", event.target.value, isValidBirthTime(event.target.value))}
+          />
+        </label>
+      </div>
       <label>
         <span>Birth timezone</span>
         <select
@@ -144,9 +146,11 @@ function SettingsForm({
         >
           Forget which ideas I have seen
         </button>
-        <p className="export-state" aria-live="polite">
-          {exportState}
-        </p>
+        {exportState ? (
+          <p className="export-state" role="status">
+            {exportState}
+          </p>
+        ) : null}
       </div>
     </form>
   );

@@ -224,33 +224,41 @@ li {
   color: var(--muted-ink);
 }
 
+/* The current count on the left, what a tap shows next on the right. */
 .age-secondary {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: space-between;
+  gap: 12px;
   width: 100%;
-  min-height: 44px;
+  max-width: 400px;
+  min-height: 50px;
   margin-top: var(--space-5);
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--focus);
+  padding: 0 14px 0 16px;
+  border: 1px solid #cfc7b9;
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
   cursor: pointer;
   font-size: 1rem;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   text-align: left;
-  transition: opacity 180ms ease, transform 180ms ease;
+  transition: background-color 180ms ease, transform 180ms ease;
 }
 
-.age-secondary span {
-  display: inline-block;
-  min-width: 18ch;
-  padding-bottom: 3px;
-  border-bottom: 1px solid rgba(132, 150, 122, 0.35);
+.age-secondary-next {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  color: var(--focus);
+  font-size: 0.9rem;
+  font-weight: 600;
 }
 
 .age-secondary:active {
+  background: var(--sage-tint);
   transform: translateY(1px);
 }
 
@@ -846,14 +854,10 @@ li {
   right: 0;
   bottom: 0;
   left: 0;
-  max-height: min(86dvh, 760px);
-  overflow: auto;
-  overscroll-behavior: contain;
-  padding:
-    var(--space-4)
-    max(20px, env(safe-area-inset-right))
-    calc(24px + env(safe-area-inset-bottom))
-    max(20px, env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+  max-height: min(90dvh, 760px);
+  overflow: hidden;
   border: 1px solid var(--hairline);
   border-bottom: 0;
   border-radius: 22px 22px 0 0;
@@ -863,11 +867,16 @@ li {
 }
 
 .sheet-header {
+  flex: none;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-3);
-  margin-bottom: var(--space-4);
+  padding:
+    20px
+    max(20px, env(safe-area-inset-right))
+    14px
+    max(20px, env(safe-area-inset-left));
 }
 
 .sheet-header h2 {
@@ -878,9 +887,20 @@ li {
   line-height: 1.02;
 }
 
+/* Moves up and down only, and only when its content is taller than the screen. */
 .sheet-content {
-  max-width: 680px;
-  margin: 0 auto;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: none;
+  touch-action: pan-y;
+  padding:
+    4px
+    max(20px, env(safe-area-inset-right))
+    calc(20px + env(safe-area-inset-bottom))
+    max(20px, env(safe-area-inset-left));
 }
 
 .sheet-intro {
@@ -906,12 +926,19 @@ li {
 
 .settings-form {
   display: grid;
-  gap: var(--space-3);
+  gap: 14px;
 }
 
 .settings-form label {
   display: grid;
-  gap: var(--space-2);
+  gap: 5px;
+  min-width: 0;
+}
+
+.settings-row {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 12px;
 }
 
 .settings-form label span {
@@ -923,11 +950,25 @@ li {
 .settings-form input,
 .settings-form select {
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
   min-height: 44px;
   padding: 0 12px;
   border: 1px solid var(--hairline);
   background: #fffefa;
   color: var(--ink);
+}
+
+/* iPhone date and time boxes otherwise insist on their own width and push the panel sideways. */
+.settings-form input[type="date"],
+.settings-form input[type="time"] {
+  -webkit-appearance: none;
+  appearance: none;
+  text-align: left;
+}
+
+.settings-form input::-webkit-date-and-time-value {
+  text-align: left;
 }
 
 .settings-actions {
@@ -1075,7 +1116,8 @@ li {
   }
 
   .phone .age-secondary {
-    margin-top: 10px;
+    max-width: none;
+    margin-top: 20px;
   }
 
   .phone .monthly-flourish {
@@ -1612,16 +1654,6 @@ li {
   .daily-portrait .age-detail {
     min-height: 2.9rem;
     font-size: clamp(2rem, 2.6vw, 3rem);
-  }
-
-  .daily-portrait .age-secondary {
-    width: auto;
-    max-width: 100%;
-    margin-top: var(--space-5);
-  }
-
-  .daily-portrait .age-secondary span {
-    min-width: 19ch;
   }
 
   .daily-portrait .monthly-heading span {
